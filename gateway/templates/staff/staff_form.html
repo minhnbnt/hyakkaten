@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+  <div class="glass rounded-3xl p-8">
+    <h1 class="font-heading text-3xl gradient-text mb-6">{{ title }}</h1>
+    <form method="post" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% csrf_token %}
+      <input class="input-glass" name="name" placeholder="Tên" value="{{ item.name|default:'' }}" required />
+      <input class="input-glass" name="email" type="email" placeholder="Email" value="{{ item.email|default:'' }}" required />
+      <input class="input-glass" name="phone" placeholder="Số điện thoại" value="{{ item.phone|default:'' }}" required />
+      <input class="input-glass" name="position" placeholder="Chức vụ" value="{{ item.position|default:'' }}" required />
+      <input class="input-glass md:col-span-2" name="department" placeholder="Phòng ban" value="{{ item.department|default:'' }}" required />
+      <div class="md:col-span-2 flex gap-3">
+        <button class="btn-primary" type="submit">Lưu</button>
+        <a class="btn-ghost" href="{% url 'staff_list' %}">Hủy</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

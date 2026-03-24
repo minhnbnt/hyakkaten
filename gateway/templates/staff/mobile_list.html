@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Quản lý Điện thoại{% endblock %}
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h1 class="font-heading text-4xl gradient-text">Quản lý Điện thoại</h1>
+      <p class="text-gray-500 text-sm">Dashboard / Mobile</p>
+    </div>
+    <a class="btn-primary" href="{% url 'mobile_create' %}">Thêm điện thoại</a>
+  </header>
+
+  <form class="glass rounded-2xl p-4" method="get">
+    <input class="input-glass" type="text" name="search" value="{{ search }}" placeholder="Tìm theo tên, brand, model..." />
+  </form>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+    {% for item in items %}
+    <article class="glass-card rounded-2xl overflow-hidden">
+      {% if item.image_url %}
+      <img src="{{ item.image_url }}" alt="{{ item.name }}" class="w-full h-44 object-cover" style="opacity:0" onload="this.style.opacity='1'" onerror="this.style.display='none'" />
+      {% else %}
+      <div class="h-44 bg-pink-100/60"></div>
+      {% endif %}
+      <div class="p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="badge badge-purple">#{{ item.id }}</span>
+          {% if item.stock == 0 %}<span class="badge badge-red">Hết hàng</span>{% elif item.stock <= 5 %}<span class="badge badge-pink">Sắp hết ({{ item.stock }})</span>{% else %}<span class="badge badge-green">Còn hàng</span>{% endif %}
+        </div>
+        <span class="badge badge-cyan">{{ item.brand }}</span>
+        <h3 class="font-heading text-xl">{{ item.name }}</h3>
+        <p class="text-sm text-gray-500">{{ item.model }}</p>
+        <p class="font-heading text-2xl gradient-text">{{ item.price|floatformat:0 }}đ</p>
+        <div class="flex gap-2 pt-2">
+          <a class="btn-ghost flex-1" href="{% url 'mobile_edit' item.id %}">Sửa</a>
+          <a class="btn-ghost flex-1" href="{% url 'mobile_delete' item.id %}" onclick="return confirm('Xóa điện thoại này?')">Xóa</a>
+        </div>
+      </div>
+    </article>
+    {% empty %}
+    <div class="glass rounded-2xl p-6 col-span-full text-center text-gray-500">Chưa có sản phẩm nào</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

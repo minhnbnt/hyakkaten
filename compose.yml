@@ -1,0 +1,94 @@
+services:
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - gateway-web
+
+  gateway-web:
+    build:
+      context: ./gateway
+    container_name: gateway-web
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    depends_on:
+      - staff-web
+      - customer-web
+      - laptop-web
+      - mobile-web
+
+  postgres:
+    image: postgres:18-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d:ro
+
+  staff-web:
+    build:
+      context: ./services/staff
+    container_name: staff-web
+    env_file:
+      - .env
+    ports:
+      - "8001:8000"
+    command: >
+      sh -c "python manage.py migrate && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
+    depends_on:
+      - postgres
+
+  customer-web:
+    build:
+      context: ./services/customer
+    container_name: customer-web
+    env_file:
+      - .env
+    ports:
+      - "8002:8000"
+    command: >
+      sh -c "python manage.py migrate && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
+    depends_on:
+      - postgres
+
+  laptop-web:
+    build:
+      context: ./services/laptop
+    container_name: laptop-web
+    env_file:
+      - .env
+    ports:
+      - "8003:8000"
+    command: >
+      sh -c "python manage.py migrate && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
+    depends_on:
+      - postgres
+
+  mobile-web:
+    build:
+      context: ./services/mobile
+    container_name: mobile-web
+    env_file:
+      - .env
+    ports:
+      - "8004:8000"
+    command: >
+      sh -c "python manage.py migrate && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:

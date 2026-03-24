@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Khách hàng{% endblock %}
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+  <div class="glass rounded-3xl p-8">
+    <h1 class="font-heading text-4xl gradient-text">Chào {{ user.username }}!</h1>
+    <p class="text-gray-600">Chào mừng đến với Denshi Store</p>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <a href="{% url 'product_list' %}" class="glass-card rounded-2xl p-6 block"><h3 class="font-heading text-2xl">Xem sản phẩm</h3><p class="text-gray-500">Laptop & Điện thoại</p></a>
+    <a href="{% url 'customer_profile' %}" class="glass-card rounded-2xl p-6 block"><h3 class="font-heading text-2xl">Hồ sơ cá nhân</h3><p class="text-gray-500">Cập nhật thông tin</p></a>
+  </div>
+  <div class="space-y-3">
+    <h2 class="font-heading text-2xl">Sản phẩm nổi bật</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+      {% for item in featured %}
+      <article class="glass-card rounded-2xl overflow-hidden">
+        {% if item.image_url %}<img src="{{ item.image_url }}" alt="{{ item.name }}" class="w-full h-32 object-cover" />{% else %}<div class="h-32 bg-violet-100/70"></div>{% endif %}
+        <div class="p-3"><h3 class="font-heading text-sm">{{ item.name }}</h3><p class="gradient-text font-heading">{{ item.price|floatformat:0 }}đ</p></div>
+      </article>
+      {% empty %}
+      <div class="col-span-full glass rounded-2xl p-4 text-center text-gray-500">Chưa có sản phẩm</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
