@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Chi tiết sản phẩm{% endblock %}
+{% block content %}
+<section class="section-shell space-y-6">
+  <div class="flex items-center gap-3 text-sm text-gray-500">
+    <a href="{% url 'customer_dashboard' %}" class="hover:text-violet-700">Trang chủ</a>
+    <span>/</span>
+    <a href="{% url 'product_list' %}" class="hover:text-violet-700">Sản phẩm</a>
+    <span>/</span>
+    <span class="text-violet-700">{{ item.name }}</span>
+  </div>
+
+  <article class="glass rounded-3xl p-5 sm:p-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="rounded-2xl overflow-hidden border border-violet-100 bg-white/70">
+        {% if item.image_url %}
+          <img src="{{ item.image_url }}" alt="{{ item.name }}" class="w-full h-[320px] sm:h-[420px] object-cover" style="opacity:0" onload="this.style.opacity='1'" onerror="this.style.display='none'" />
+        {% else %}
+          <div class="h-[320px] sm:h-[420px] flex items-center justify-center text-violet-300">Không có ảnh</div>
+        {% endif %}
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="badge badge-cyan">{{ item.brand }}</span>
+          <span class="badge badge-purple">{{ item.product_type|upper }}</span>
+          {% if item.stock == 0 %}<span class="badge badge-red">Hết hàng</span>{% elif item.stock <= 5 %}<span class="badge badge-pink">Sắp hết ({{ item.stock }})</span>{% else %}<span class="badge badge-green">Còn hàng ({{ item.stock }})</span>{% endif %}
+        </div>
+        <h1 class="font-heading text-4xl gradient-text">{{ item.name }}</h1>
+        <p class="text-gray-500">Model: {{ item.model }}</p>
+        <p class="font-heading text-4xl text-violet-800">{{ item.price|floatformat:0 }}đ</p>
+
+        <div class="glass-card rounded-2xl p-4">
+          <h2 class="panel-title mb-3">Thông số kỹ thuật</h2>
+          {% if item.specs %}
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              {% for key, value in item.specs.items %}
+                <div class="bg-white/70 rounded-xl p-3 border border-violet-100">
+                  <dt class="text-gray-500 uppercase tracking-wide text-[11px]">{{ key }}</dt>
+                  <dd class="text-violet-900 font-medium mt-1">{{ value }}</dd>
+                </div>
+              {% endfor %}
+            </dl>
+          {% else %}
+            <p class="text-sm text-gray-500">Chưa có thông số kỹ thuật.</p>
+          {% endif %}
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="{% url 'product_list' %}" class="btn-ghost">Quay lại danh sách</a>
+          <a href="{% url 'customer_profile' %}" class="btn-primary">Mua ngay</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="space-y-3">
+    <h2 class="panel-title">Sản phẩm cùng thương hiệu</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {% for row in related %}
+        <article class="glass-card rounded-2xl overflow-hidden">
+          {% if row.image_url %}
+            <img src="{{ row.image_url }}" alt="{{ row.name }}" class="w-full h-40 object-cover" />
+          {% else %}
+            <div class="h-40 bg-violet-100/70"></div>
+          {% endif %}
+          <div class="p-3 space-y-2">
+            <h3 class="font-heading text-lg">{{ row.name }}</h3>
+            <p class="text-sm text-gray-500">{{ row.model }}</p>
+            <p class="font-heading text-xl gradient-text">{{ row.price|floatformat:0 }}đ</p>
+            <a class="btn-cta btn-sm w-full" href="{% url 'product_detail' item.product_type row.id %}">Xem</a>
+          </div>
+        </article>
+      {% empty %}
+        <div class="col-span-full glass rounded-2xl p-4 text-sm text-gray-500">Chưa có sản phẩm liên quan.</div>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+{% endblock %}

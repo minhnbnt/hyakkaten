@@ -21,5 +21,6 @@ urlpatterns = [
     path("staff/mobile/<int:item_id>/delete/", views.mobile_delete, name="mobile_delete"),
     path("customer/", views.customer_dashboard, name="customer_dashboard"),
     path("customer/products/", views.product_list, name="product_list"),
+    path("customer/products/<str:product_type>/<int:item_id>/", views.product_detail, name="product_detail"),
     path("customer/profile/", views.customer_profile, name="customer_profile"),
 ]

@@ -1,9 +1,13 @@
 {% extends 'base.html' %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<section class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-  <div class="glass rounded-3xl p-8">
-    <h1 class="font-heading text-3xl gradient-text mb-6">{{ title }}</h1>
+<section class="section-shell">
+  <div class="max-w-4xl mx-auto glass rounded-3xl p-6 sm:p-8">
+    <div class="mb-6">
+      <p class="text-xs uppercase tracking-[0.2em] text-violet-500">Staff Panel</p>
+      <h1 class="font-heading text-3xl gradient-text">{{ title }}</h1>
+      <p class="text-sm text-gray-500 mt-1">Điền thông tin sản phẩm và lưu để cập nhật vào kho.</p>
+    </div>
     <form method="post" class="grid grid-cols-1 md:grid-cols-2 gap-4">
       {% csrf_token %}
       <input class="input-glass" name="name" placeholder="Tên" value="{{ item.name|default:'' }}" required />
@@ -12,7 +16,7 @@
       <input class="input-glass" name="price" type="number" step="0.01" placeholder="Giá" value="{{ item.price|default:'' }}" required />
       <input class="input-glass" name="stock" type="number" placeholder="Stock" value="{{ item.stock|default:'0' }}" required />
       <input class="input-glass" name="image_url" type="url" placeholder="Image URL" value="{{ item.image_url|default:'' }}" />
-      <textarea class="input-glass md:col-span-2 min-h-32" name="specs" placeholder='{"cpu":"...","ram":"..."}'>{{ item.specs|default:'{}' }}</textarea>
+      <textarea class="input-glass md:col-span-2 min-h-32" name="specs" placeholder='{"cpu":"...","ram":"..."}'>{{ specs_text|default:'{}' }}</textarea>
       <div class="md:col-span-2 flex gap-3">
         <button class="btn-primary" type="submit">Lưu</button>
         {% if kind == 'laptop' %}

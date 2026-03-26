@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Hồ sơ cá nhân{% endblock %}
 {% block content %}
-<section class="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+<section class="section-shell max-w-2xl space-y-6">
   <header>
     <h1 class="font-heading text-4xl gradient-text">Hồ sơ cá nhân</h1>
     <p class="text-gray-500">Trang chủ / Hồ sơ</p>
@@ -13,9 +13,9 @@
       <input class="input-glass" type="email" name="email" placeholder="Email" value="{{ item.email|default:'' }}" required />
       <input class="input-glass" name="phone" placeholder="Số điện thoại" value="{{ item.phone|default:'' }}" required />
       <input class="input-glass" name="address" placeholder="Địa chỉ" value="{{ item.address|default:'' }}" required />
-      <div class="flex gap-3">
+      <div class="flex flex-wrap gap-3">
         <button class="btn-primary" type="submit">Lưu</button>
-        <a class="btn-ghost" href="{% url 'customer_dashboard' %}">Hủy</a>
+        <a class="btn-ghost" href="{% url 'customer_dashboard' %}">Quay lại</a>
       </div>
     </form>
   </div>

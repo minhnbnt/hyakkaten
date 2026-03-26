@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Quản lý Laptop{% endblock %}
 {% block content %}
-<section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+<section class="section-shell space-y-6">
   <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <div>
       <h1 class="font-heading text-4xl gradient-text">Quản lý Laptop</h1>
@@ -11,7 +11,10 @@
   </header>
 
   <form class="glass rounded-2xl p-4" method="get">
-    <input class="input-glass" type="text" name="search" value="{{ search }}" placeholder="Tìm theo tên, brand, model..." />
+    <div class="flex flex-col sm:flex-row gap-3">
+      <input class="input-glass" type="text" name="search" value="{{ search }}" placeholder="Tìm theo tên, brand, model..." />
+      <button class="btn-primary" type="submit">Tìm</button>
+    </div>
   </form>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
@@ -32,8 +35,8 @@
         <p class="text-sm text-gray-500">{{ item.model }}</p>
         <p class="font-heading text-2xl gradient-text">{{ item.price|floatformat:0 }}đ</p>
         <div class="flex gap-2 pt-2">
-          <a class="btn-ghost flex-1" href="{% url 'laptop_edit' item.id %}">Sửa</a>
-          <a class="btn-ghost flex-1" href="{% url 'laptop_delete' item.id %}" onclick="return confirm('Xóa laptop này?')">Xóa</a>
+          <a class="btn-ghost btn-sm flex-1" href="{% url 'laptop_edit' item.id %}">Sửa</a>
+          <a class="btn-ghost btn-sm flex-1" href="{% url 'laptop_delete' item.id %}" onclick="return confirm('Xóa laptop này?')">Xóa</a>
         </div>
       </div>
     </article>

@@ -18,6 +18,10 @@ class Command(BaseCommand):
             {"name": "Xiaomi 15 Pro", "brand": "Xiaomi", "model": "X15P", "price": Decimal("21990000"), "stock": 5, "image_url": "https://images.unsplash.com/photo-1605236453806-6ff36851218e", "specs": {"display": "6.73 AMOLED", "ram": "16GB", "storage": "512GB"}},
             {"name": "OPPO Find X8", "brand": "OPPO", "model": "CPH2801", "price": Decimal("19990000"), "stock": 2, "image_url": "https://images.unsplash.com/photo-1565849904461-04a58ad377e0", "specs": {"display": "6.7 OLED", "ram": "12GB", "storage": "256GB"}},
             {"name": "vivo X200", "brand": "vivo", "model": "V2401", "price": Decimal("18990000"), "stock": 0, "image_url": "https://images.unsplash.com/photo-1556656793-08538906a9f8", "specs": {"display": "6.78 AMOLED", "ram": "12GB", "storage": "256GB"}},
+            {"name": "iPhone 15", "brand": "Apple", "model": "A3090", "price": Decimal("21990000"), "stock": 13, "image_url": "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37", "specs": {"display": "6.1 OLED", "ram": "6GB", "storage": "128GB", "camera": "48MP"}},
+            {"name": "Galaxy A56", "brand": "Samsung", "model": "SM-A566", "price": Decimal("10990000"), "stock": 20, "image_url": "https://images.unsplash.com/photo-1603898037225-fb8b7f1f1b98", "specs": {"display": "6.6 AMOLED", "ram": "8GB", "storage": "256GB", "battery": "5000mAh"}},
+            {"name": "Xiaomi Redmi Note 14", "brand": "Xiaomi", "model": "RN14", "price": Decimal("7990000"), "stock": 18, "image_url": "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd", "specs": {"display": "6.67 AMOLED", "ram": "8GB", "storage": "256GB", "battery": "5100mAh"}},
+            {"name": "OPPO Reno 13", "brand": "OPPO", "model": "CPH2808", "price": Decimal("13990000"), "stock": 7, "image_url": "https://images.unsplash.com/photo-1529653762956-b0a27278529c", "specs": {"display": "6.7 OLED", "ram": "12GB", "storage": "256GB", "camera": "50MP"}},
         ]
         created = 0
         for row in sample_rows:
