@@ -4,10 +4,13 @@ services:
     container_name: caddy
     ports:
       - "8080:80"
+      - "8081:81"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - phpmyadmin_data:/var/www/html:ro
     depends_on:
       - gateway-web
+      - phpmyadmin
 
   gateway-web:
     build:
@@ -27,7 +30,7 @@ services:
       - cart-web
 
   mariadb:
-    image: mariadb:11.4
+    image: mariadb:12
     container_name: mariadb
     environment:
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-hyakkaten_root_pass}
@@ -39,6 +42,20 @@ services:
     volumes:
       - mariadb_data:/var/lib/mysql
       - ./mariadb/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d:ro
+
+  phpmyadmin:
+    image: phpmyadmin:5-fpm-alpine
+    container_name: phpmyadmin
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
+      PMA_USER: ${MARIADB_USER:-hyakkaten_user}
+      PMA_PASSWORD: ${MARIADB_PASSWORD:-hyakkaten_pass}
+      PMA_ARBITRARY: 1
+    volumes:
+      - phpmyadmin_data:/var/www/html
+    depends_on:
+      - mariadb
 
   staff-web:
     build:
@@ -107,3 +124,4 @@ services:
 
 volumes:
   mariadb_data:
+  phpmyadmin_data:
