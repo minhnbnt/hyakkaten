@@ -1,18 +1,18 @@
 {% extends 'base.html' %}
-{% block title %}Quản lý Điện thoại{% endblock %}
+{% block title %}Quản lý Clothes{% endblock %}
 {% block content %}
 <section class="section-shell space-y-6">
   <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <div>
-      <h1 class="font-heading text-4xl gradient-text">Quản lý Điện thoại</h1>
-      <p class="text-gray-500 text-sm">Dashboard / Mobile</p>
+      <h1 class="font-heading text-4xl gradient-text">Quản lý Clothes</h1>
+      <p class="text-gray-500 text-sm">Dashboard / Clothes</p>
     </div>
-    <a class="btn-primary" href="{% url 'mobile_create' %}">Thêm điện thoại</a>
+    <a class="btn-primary" href="{% url 'clothes_create' %}">Thêm quần áo</a>
   </header>
 
   <form class="glass rounded-2xl p-4" method="get">
     <div class="flex flex-col sm:flex-row gap-3">
-      <input class="input-glass" type="text" name="search" value="{{ search }}" placeholder="Tìm theo tên, brand, model..." />
+      <input class="input-glass" type="text" name="search" value="{{ search }}" placeholder="Tìm theo tên, brand, size, color..." />
       <button class="btn-primary" type="submit">Tìm</button>
     </div>
   </form>
@@ -32,11 +32,12 @@
         </div>
         <span class="badge badge-cyan">{{ item.brand }}</span>
         <h3 class="font-heading text-xl">{{ item.name }}</h3>
-        <p class="text-sm text-gray-500">{{ item.model }}</p>
+        <p class="text-sm text-gray-500">{{ item.size }} - {{ item.color }}</p>
+        <p class="text-sm text-gray-500">{{ item.material }}</p>
         <p class="font-heading text-2xl gradient-text">{{ item.price|floatformat:0 }}đ</p>
         <div class="flex gap-2 pt-2">
-          <a class="btn-ghost btn-sm flex-1" href="{% url 'mobile_edit' item.id %}">Sửa</a>
-          <a class="btn-ghost btn-sm flex-1" href="{% url 'mobile_delete' item.id %}" onclick="return confirm('Xóa điện thoại này?')">Xóa</a>
+          <a class="btn-ghost btn-sm flex-1" href="{% url 'clothes_edit' item.id %}">Sửa</a>
+          <a class="btn-ghost btn-sm flex-1" href="{% url 'clothes_delete' item.id %}" onclick="return confirm('Xóa sản phẩm này?')">Xóa</a>
         </div>
       </div>
     </article>

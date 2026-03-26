@@ -4,13 +4,13 @@
 <section class="section-shell space-y-6">
   <header>
     <h1 class="font-heading text-4xl gradient-text">Sản phẩm</h1>
-    <p class="text-gray-500">Khám phá laptop và điện thoại</p>
+    <p class="text-gray-500">Khám phá laptop và quần áo</p>
   </header>
 
   <div class="flex flex-wrap gap-2">
     <a class="{% if product_type == 'all' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm" href="?type=all">Tất cả</a>
     <a class="{% if product_type == 'laptop' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm" href="?type=laptop">Laptop</a>
-    <a class="{% if product_type == 'mobile' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm" href="?type=mobile">Điện thoại</a>
+    <a class="{% if product_type == 'clothes' %}btn-primary{% else %}btn-ghost{% endif %} btn-sm" href="?type=clothes">Quần áo</a>
   </div>
 
   <form class="glass rounded-2xl p-4" method="get">
@@ -28,7 +28,7 @@
       <div class="p-4 space-y-2">
         <span class="badge badge-cyan">{{ item.brand }}</span>
         <h3 class="font-heading text-xl">{{ item.name }}</h3>
-        <p class="text-sm text-gray-500">{{ item.model }}</p>
+        <p class="text-sm text-gray-500">{% if item.model %}{{ item.model }}{% else %}{{ item.material|default:'' }}{% endif %}</p>
         <p class="font-heading text-2xl gradient-text">{{ item.price|floatformat:0 }}đ</p>
         <a class="btn-cta btn-sm w-full" href="{% url 'product_detail' item.product_type item.id %}">Xem chi tiết</a>
       </div>

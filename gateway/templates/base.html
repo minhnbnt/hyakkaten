@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}Denshi Store{% endblock %}</title>
+  <title>{% block title %}hyakkaten{% endblock %}</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -175,16 +175,17 @@
   {% if user.is_authenticated %}
     <nav class="fixed top-3.5 left-4 right-4 z-50 glass rounded-2xl px-4 py-3">
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-        <a href="{% url 'home' %}" class="font-heading font-bold text-lg gradient-text">Denshi Store</a>
+        <a href="{% url 'home' %}" class="font-heading font-bold text-lg gradient-text">hyakkaten</a>
         <div class="hidden lg:flex items-center gap-2">
           {% if current_role == 'staff' %}
             <a class="nav-link {% if request.resolver_match.url_name == 'staff_dashboard' %}nav-link-active{% endif %}" href="{% url 'staff_dashboard' %}">Dashboard</a>
             <a class="nav-link {% if request.resolver_match.url_name == 'staff_list' or request.resolver_match.url_name == 'staff_create' or request.resolver_match.url_name == 'staff_edit' %}nav-link-active{% endif %}" href="{% url 'staff_list' %}">Nhân viên</a>
             <a class="nav-link {% if request.resolver_match.url_name == 'laptop_list' or request.resolver_match.url_name == 'laptop_create' or request.resolver_match.url_name == 'laptop_edit' %}nav-link-active{% endif %}" href="{% url 'laptop_list' %}">Laptop</a>
-            <a class="nav-link {% if request.resolver_match.url_name == 'mobile_list' or request.resolver_match.url_name == 'mobile_create' or request.resolver_match.url_name == 'mobile_edit' %}nav-link-active{% endif %}" href="{% url 'mobile_list' %}">Mobile</a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'clothes_list' or request.resolver_match.url_name == 'clothes_create' or request.resolver_match.url_name == 'clothes_edit' %}nav-link-active{% endif %}" href="{% url 'clothes_list' %}">Clothes</a>
           {% else %}
             <a class="nav-link {% if request.resolver_match.url_name == 'customer_dashboard' %}nav-link-active{% endif %}" href="{% url 'customer_dashboard' %}">Trang chủ</a>
             <a class="nav-link {% if request.resolver_match.url_name == 'product_list' %}nav-link-active{% endif %}" href="{% url 'product_list' %}">Sản phẩm</a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'customer_cart' %}nav-link-active{% endif %}" href="{% url 'customer_cart' %}">Giỏ hàng</a>
             <a class="nav-link {% if request.resolver_match.url_name == 'customer_profile' %}nav-link-active{% endif %}" href="{% url 'customer_profile' %}">Hồ sơ</a>
           {% endif %}
           <span class="glass-card rounded-full px-3 py-1 text-sm">{{ user.username }}</span>
@@ -197,10 +198,11 @@
               <a class="block nav-link" href="{% url 'staff_dashboard' %}">Dashboard</a>
               <a class="block nav-link" href="{% url 'staff_list' %}">Nhân viên</a>
               <a class="block nav-link" href="{% url 'laptop_list' %}">Laptop</a>
-              <a class="block nav-link" href="{% url 'mobile_list' %}">Mobile</a>
+              <a class="block nav-link" href="{% url 'clothes_list' %}">Clothes</a>
             {% else %}
               <a class="block nav-link" href="{% url 'customer_dashboard' %}">Trang chủ</a>
               <a class="block nav-link" href="{% url 'product_list' %}">Sản phẩm</a>
+              <a class="block nav-link" href="{% url 'customer_cart' %}">Giỏ hàng</a>
               <a class="block nav-link" href="{% url 'customer_profile' %}">Hồ sơ</a>
             {% endif %}
             <div class="text-sm text-gray-600 px-2">{{ user.username }}</div>

@@ -1,4 +1,4 @@
-# Denshi Store - Migration Plan
+# hyakkaten - Migration Plan
 
 ## Các thay đổi cần thực hiện
 

@@ -9,7 +9,8 @@ class ServiceClient:
         self.staff_base = os.getenv("STAFF_SERVICE_URL", "http://localhost:8001")
         self.customer_base = os.getenv("CUSTOMER_SERVICE_URL", "http://localhost:8002")
         self.laptop_base = os.getenv("LAPTOP_SERVICE_URL", "http://localhost:8003")
-        self.mobile_base = os.getenv("MOBILE_SERVICE_URL", "http://localhost:8004")
+        self.clothes_base = os.getenv("CLOTHES_SERVICE_URL", "http://localhost:8005")
+        self.cart_base = os.getenv("CART_SERVICE_URL", "http://localhost:8006")
         self.timeout = 10
 
     def _url(self, base: str, path: str) -> str:

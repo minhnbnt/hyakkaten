@@ -27,12 +27,12 @@
           {% if item.stock == 0 %}<span class="badge badge-red">Hết hàng</span>{% elif item.stock <= 5 %}<span class="badge badge-pink">Sắp hết ({{ item.stock }})</span>{% else %}<span class="badge badge-green">Còn hàng ({{ item.stock }})</span>{% endif %}
         </div>
         <h1 class="font-heading text-4xl gradient-text">{{ item.name }}</h1>
-        <p class="text-gray-500">Model: {{ item.model }}</p>
+        <p class="text-gray-500">{% if item.product_type == 'laptop' %}Model: {{ item.model }}{% else %}Size: {{ item.size }} - Màu: {{ item.color }} - Chất liệu: {{ item.material }}{% endif %}</p>
         <p class="font-heading text-4xl text-violet-800">{{ item.price|floatformat:0 }}đ</p>
 
         <div class="glass-card rounded-2xl p-4">
-          <h2 class="panel-title mb-3">Thông số kỹ thuật</h2>
-          {% if item.specs %}
+          <h2 class="panel-title mb-3">{% if item.product_type == 'laptop' %}Thông số kỹ thuật{% else %}Thông tin sản phẩm{% endif %}</h2>
+          {% if item.product_type == 'laptop' and item.specs %}
             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               {% for key, value in item.specs.items %}
                 <div class="bg-white/70 rounded-xl p-3 border border-violet-100">
@@ -41,6 +41,13 @@
                 </div>
               {% endfor %}
             </dl>
+          {% elif item.product_type == 'clothes' %}
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div class="bg-white/70 rounded-xl p-3 border border-violet-100"><dt class="text-gray-500 uppercase tracking-wide text-[11px]">Brand</dt><dd class="text-violet-900 font-medium mt-1">{{ item.brand }}</dd></div>
+              <div class="bg-white/70 rounded-xl p-3 border border-violet-100"><dt class="text-gray-500 uppercase tracking-wide text-[11px]">Size</dt><dd class="text-violet-900 font-medium mt-1">{{ item.size }}</dd></div>
+              <div class="bg-white/70 rounded-xl p-3 border border-violet-100"><dt class="text-gray-500 uppercase tracking-wide text-[11px]">Color</dt><dd class="text-violet-900 font-medium mt-1">{{ item.color }}</dd></div>
+              <div class="bg-white/70 rounded-xl p-3 border border-violet-100"><dt class="text-gray-500 uppercase tracking-wide text-[11px]">Material</dt><dd class="text-violet-900 font-medium mt-1">{{ item.material }}</dd></div>
+            </dl>
           {% else %}
             <p class="text-sm text-gray-500">Chưa có thông số kỹ thuật.</p>
           {% endif %}
@@ -48,7 +55,11 @@
 
         <div class="flex flex-wrap gap-3 pt-1">
           <a href="{% url 'product_list' %}" class="btn-ghost">Quay lại danh sách</a>
-          <a href="{% url 'customer_profile' %}" class="btn-primary">Mua ngay</a>
+          <form method="post" action="{% url 'cart_add' item.product_type item.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1" />
+            <button class="btn-primary" type="submit">Thêm vào giỏ</button>
+          </form>
         </div>
       </div>
     </div>

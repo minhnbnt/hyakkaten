@@ -49,12 +49,17 @@ WSGI_APPLICATION = "laptop_service.wsgi.application"
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.postgresql",
+        "ENGINE": "mysql.connector.django",
         "NAME": os.getenv("LAPTOP_DB_NAME", "laptop_db"),
-        "USER": os.getenv("LAPTOP_DB_USER", "laptop_user"),
-        "PASSWORD": os.getenv("LAPTOP_DB_PASSWORD", "laptop_pass"),
+        "USER": os.getenv("LAPTOP_DB_USER", "hyakkaten_user"),
+        "PASSWORD": os.getenv("LAPTOP_DB_PASSWORD", "hyakkaten_pass"),
         "HOST": os.getenv("LAPTOP_DB_HOST", "localhost"),
-        "PORT": os.getenv("LAPTOP_DB_PORT", "5432"),
+        "PORT": int(os.getenv("LAPTOP_DB_PORT", "3306")),
+        "OPTIONS": {
+            "autocommit": True,
+            "use_pure": True,
+            "init_command": "SET NAMES utf8mb4;",
+        },
     }
 }
 

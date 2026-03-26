@@ -49,12 +49,17 @@ WSGI_APPLICATION = "staff_service.wsgi.application"
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.postgresql",
+        "ENGINE": "mysql.connector.django",
         "NAME": os.getenv("STAFF_DB_NAME", "staff_db"),
-        "USER": os.getenv("STAFF_DB_USER", "staff_user"),
-        "PASSWORD": os.getenv("STAFF_DB_PASSWORD", "staff_pass"),
+        "USER": os.getenv("STAFF_DB_USER", "hyakkaten_user"),
+        "PASSWORD": os.getenv("STAFF_DB_PASSWORD", "hyakkaten_pass"),
         "HOST": os.getenv("STAFF_DB_HOST", "localhost"),
-        "PORT": os.getenv("STAFF_DB_PORT", "5432"),
+        "PORT": int(os.getenv("STAFF_DB_PORT", "3306")),
+        "OPTIONS": {
+            "autocommit": True,
+            "use_pure": True,
+            "init_command": "SET NAMES utf8mb4;",
+        },
     }
 }
 

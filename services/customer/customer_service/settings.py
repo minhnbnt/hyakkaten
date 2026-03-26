@@ -49,12 +49,17 @@ WSGI_APPLICATION = "customer_service.wsgi.application"
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.postgresql",
+        "ENGINE": "mysql.connector.django",
         "NAME": os.getenv("CUSTOMER_DB_NAME", "customer_db"),
-        "USER": os.getenv("CUSTOMER_DB_USER", "customer_user"),
-        "PASSWORD": os.getenv("CUSTOMER_DB_PASSWORD", "customer_pass"),
+        "USER": os.getenv("CUSTOMER_DB_USER", "hyakkaten_user"),
+        "PASSWORD": os.getenv("CUSTOMER_DB_PASSWORD", "hyakkaten_pass"),
         "HOST": os.getenv("CUSTOMER_DB_HOST", "localhost"),
-        "PORT": os.getenv("CUSTOMER_DB_PORT", "5432"),
+        "PORT": int(os.getenv("CUSTOMER_DB_PORT", "3306")),
+        "OPTIONS": {
+            "autocommit": True,
+            "use_pure": True,
+            "init_command": "SET NAMES utf8mb4;",
+        },
     }
 }
 

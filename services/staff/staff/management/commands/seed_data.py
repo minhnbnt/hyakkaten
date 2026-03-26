@@ -8,11 +8,11 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         sample_rows = [
-            {"name": "Nguyen Van An", "email": "an.staff@denshi.vn", "phone": "0901000001", "position": "Manager", "department": "Operations"},
-            {"name": "Tran Thi Bich", "email": "bich.staff@denshi.vn", "phone": "0901000002", "position": "Sales Lead", "department": "Sales"},
-            {"name": "Le Hoang Phuc", "email": "phuc.staff@denshi.vn", "phone": "0901000003", "position": "Inventory", "department": "Warehouse"},
-            {"name": "Pham Gia Huy", "email": "huy.staff@denshi.vn", "phone": "0901000004", "position": "Support", "department": "Customer Care"},
-            {"name": "Do Minh Chau", "email": "chau.staff@denshi.vn", "phone": "0901000005", "position": "Cashier", "department": "Finance"},
+            {"name": "Nguyen Van An", "email": "an.staff@hyakkaten.vn", "phone": "0901000001", "position": "Manager", "department": "Operations"},
+            {"name": "Tran Thi Bich", "email": "bich.staff@hyakkaten.vn", "phone": "0901000002", "position": "Sales Lead", "department": "Sales"},
+            {"name": "Le Hoang Phuc", "email": "phuc.staff@hyakkaten.vn", "phone": "0901000003", "position": "Inventory", "department": "Warehouse"},
+            {"name": "Pham Gia Huy", "email": "huy.staff@hyakkaten.vn", "phone": "0901000004", "position": "Support", "department": "Customer Care"},
+            {"name": "Do Minh Chau", "email": "chau.staff@hyakkaten.vn", "phone": "0901000005", "position": "Cashier", "department": "Finance"},
         ]
         created = 0
         for row in sample_rows:

@@ -23,20 +23,22 @@ services:
       - staff-web
       - customer-web
       - laptop-web
-      - mobile-web
+      - clothes-web
+      - cart-web
 
-  postgres:
-    image: postgres:18-alpine
-    container_name: postgres
+  mariadb:
+    image: mariadb:11.4
+    container_name: mariadb
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-hyakkaten_root_pass}
+      MARIADB_USER: ${MARIADB_USER:-hyakkaten_user}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-hyakkaten_pass}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-staff_db}
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./postgres/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d:ro
+      - mariadb_data:/var/lib/mysql
+      - ./mariadb/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d:ro
 
   staff-web:
     build:
@@ -47,9 +49,9 @@ services:
     ports:
       - "8001:8000"
     command: >
-      sh -c "python manage.py migrate && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
+      sh -c "until python manage.py migrate --noinput; do sleep 2; done && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
     depends_on:
-      - postgres
+      - mariadb
 
   customer-web:
     build:
@@ -60,9 +62,9 @@ services:
     ports:
       - "8002:8000"
     command: >
-      sh -c "python manage.py migrate && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
+      sh -c "until python manage.py migrate --noinput; do sleep 2; done && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
     depends_on:
-      - postgres
+      - mariadb
 
   laptop-web:
     build:
@@ -73,22 +75,35 @@ services:
     ports:
       - "8003:8000"
     command: >
-      sh -c "python manage.py migrate && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
+      sh -c "until python manage.py migrate --noinput; do sleep 2; done && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
     depends_on:
-      - postgres
+      - mariadb
 
-  mobile-web:
+  clothes-web:
     build:
-      context: ./services/mobile
-    container_name: mobile-web
+      context: ./services/clothes
+    container_name: clothes-web
     env_file:
       - .env
     ports:
-      - "8004:8000"
+      - "8005:8000"
     command: >
-      sh -c "python manage.py migrate && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
+      sh -c "until python manage.py migrate --noinput; do sleep 2; done && python manage.py seed_data && python manage.py runserver 0.0.0.0:8000"
     depends_on:
-      - postgres
+      - mariadb
+
+  cart-web:
+    build:
+      context: ./services/cart
+    container_name: cart-web
+    env_file:
+      - .env
+    ports:
+      - "8006:8000"
+    command: >
+      sh -c "until python manage.py migrate --noinput; do sleep 2; done && python manage.py runserver 0.0.0.0:8000"
+    depends_on:
+      - mariadb
 
 volumes:
-  postgres_data:
+  mariadb_data:

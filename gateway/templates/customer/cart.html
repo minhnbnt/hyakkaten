@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Giỏ hàng{% endblock %}
+{% block content %}
+<section class="section-shell space-y-6">
+  <header>
+    <h1 class="font-heading text-4xl gradient-text">Giỏ hàng</h1>
+    <p class="text-gray-500">Sản phẩm bạn đã chọn tại hyakkaten</p>
+  </header>
+
+  <div class="glass rounded-2xl p-5 sm:p-6 space-y-4">
+    {% if items %}
+      <div class="space-y-3">
+        {% for item in items %}
+          <article class="glass-card rounded-2xl p-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <p class="font-heading text-xl">{{ item.product.name|default:'Sản phẩm' }}</p>
+                <p class="text-sm text-gray-500">{{ item.product_type|upper }} - SL: {{ item.quantity }}</p>
+              </div>
+              <p class="font-heading text-2xl gradient-text">{{ item.subtotal|floatformat:0 }}đ</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+        <p class="font-heading text-2xl">Tổng cộng: <span class="gradient-text">{{ total|floatformat:0 }}đ</span></p>
+        <form method="post" action="{% url 'customer_cart_clear' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-ghost">Xóa giỏ hàng</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="text-gray-500">Giỏ hàng đang trống.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

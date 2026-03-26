@@ -19,21 +19,21 @@ client = ServiceClient()
 
 def _ensure_default_users() -> None:
     if not User.objects.filter(username="staff").exists():
-        staff_user = User.objects.create_user(username="staff", email="staff@denshi.vn", password="staff123")
+        staff_user = User.objects.create_user(username="staff", email="staff@hyakkaten.vn", password="staff123")
         UserProfile.objects.create(user=staff_user, role=UserProfile.ROLE_STAFF)
     else:
         staff_user = User.objects.get(username="staff")
         if not staff_user.email:
-            staff_user.email = "staff@denshi.vn"
+            staff_user.email = "staff@hyakkaten.vn"
             staff_user.save(update_fields=["email"])
 
     if not User.objects.filter(username="customer").exists():
-        customer_user = User.objects.create_user(username="customer", email="customer@denshi.vn", password="customer123")
+        customer_user = User.objects.create_user(username="customer", email="customer@hyakkaten.vn", password="customer123")
         UserProfile.objects.create(user=customer_user, role=UserProfile.ROLE_CUSTOMER)
     else:
         customer_user = User.objects.get(username="customer")
         if not customer_user.email:
-            customer_user.email = "customer@denshi.vn"
+            customer_user.email = "customer@hyakkaten.vn"
             customer_user.save(update_fields=["email"])
 
 
@@ -105,7 +105,7 @@ def logout_view(request: HttpRequest) -> HttpResponse:
 def staff_dashboard(request: HttpRequest) -> HttpResponse:
     staff_rows = client.list_items(client.staff_base, "/api/staff/")
     laptop_rows = client.list_items(client.laptop_base, "/api/laptop/")
-    mobile_rows = client.list_items(client.mobile_base, "/api/mobile/")
+    clothes_rows = client.list_items(client.clothes_base, "/api/clothes/")
     customer_rows = client.list_items(client.customer_base, "/api/customer/")
     return render(
         request,
@@ -114,10 +114,10 @@ def staff_dashboard(request: HttpRequest) -> HttpResponse:
             "stats": {
                 "staff": len(staff_rows),
                 "laptop": len(laptop_rows),
-                "mobile": len(mobile_rows),
+                "clothes": len(clothes_rows),
                 "customer": len(customer_rows),
             },
-            "recent": (staff_rows + laptop_rows + mobile_rows)[-5:],
+            "recent": (staff_rows + laptop_rows + clothes_rows)[-5:],
         },
     )
 
@@ -168,7 +168,7 @@ def staff_delete(request: HttpRequest, item_id: int) -> HttpResponse:
     return redirect("staff_list")
 
 
-def _collect_product_payload(request: HttpRequest) -> dict[str, Any]:
+def _collect_laptop_payload(request: HttpRequest) -> dict[str, Any]:
     specs_raw = request.POST.get("specs", "{}").strip() or "{}"
     try:
         specs_data = json.loads(specs_raw)
@@ -193,6 +193,25 @@ def _collect_product_payload(request: HttpRequest) -> dict[str, Any]:
     }
 
 
+def _collect_clothes_payload(request: HttpRequest) -> dict[str, Any]:
+    stock_raw = request.POST.get("stock", "0").strip()
+    try:
+        stock = int(stock_raw or 0)
+    except ValueError:
+        stock = 0
+
+    return {
+        "name": request.POST.get("name", "").strip(),
+        "brand": request.POST.get("brand", "").strip(),
+        "size": request.POST.get("size", "").strip(),
+        "color": request.POST.get("color", "").strip(),
+        "price": request.POST.get("price", "0").strip() or "0",
+        "material": request.POST.get("material", "").strip(),
+        "stock": stock,
+        "image_url": request.POST.get("image_url", "").strip(),
+    }
+
+
 @staff_required
 def laptop_list(request: HttpRequest) -> HttpResponse:
     search = request.GET.get("search", "").strip()
@@ -203,7 +222,7 @@ def laptop_list(request: HttpRequest) -> HttpResponse:
 @staff_required
 def laptop_create(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
-        ok = client.create_item(client.laptop_base, "/api/laptop/", _collect_product_payload(request))
+        ok = client.create_item(client.laptop_base, "/api/laptop/", _collect_laptop_payload(request))
         messages.success(request, "Đã thêm laptop") if ok else messages.error(request, "Không thể thêm laptop")
         return redirect("laptop_list")
     return render(
@@ -220,7 +239,7 @@ def laptop_edit(request: HttpRequest, item_id: int) -> HttpResponse:
         messages.error(request, "Không tìm thấy laptop")
         return redirect("laptop_list")
     if request.method == "POST":
-        ok = client.update_item(client.laptop_base, "/api/laptop/", item_id, _collect_product_payload(request))
+        ok = client.update_item(client.laptop_base, "/api/laptop/", item_id, _collect_laptop_payload(request))
         messages.success(request, "Đã cập nhật laptop") if ok else messages.error(request, "Không thể cập nhật laptop")
         return redirect("laptop_list")
     return render(
@@ -243,59 +262,58 @@ def laptop_delete(request: HttpRequest, item_id: int) -> HttpResponse:
 
 
 @staff_required
-def mobile_list(request: HttpRequest) -> HttpResponse:
+def clothes_list(request: HttpRequest) -> HttpResponse:
     search = request.GET.get("search", "").strip()
-    items = client.list_items(client.mobile_base, "/api/mobile/", search=search)
-    return render(request, "staff/mobile_list.html", {"items": items, "search": search, "kind": "mobile"})
+    items = client.list_items(client.clothes_base, "/api/clothes/", search=search)
+    return render(request, "staff/clothes_list.html", {"items": items, "search": search, "kind": "clothes"})
 
 
 @staff_required
-def mobile_create(request: HttpRequest) -> HttpResponse:
+def clothes_create(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
-        ok = client.create_item(client.mobile_base, "/api/mobile/", _collect_product_payload(request))
-        messages.success(request, "Đã thêm điện thoại") if ok else messages.error(request, "Không thể thêm điện thoại")
-        return redirect("mobile_list")
+        ok = client.create_item(client.clothes_base, "/api/clothes/", _collect_clothes_payload(request))
+        messages.success(request, "Đã thêm quần áo") if ok else messages.error(request, "Không thể thêm quần áo")
+        return redirect("clothes_list")
     return render(
         request,
-        "staff/product_form.html",
-        {"title": "Thêm điện thoại", "item": {}, "kind": "mobile", "specs_text": "{}"},
+        "staff/clothes_form.html",
+        {"title": "Thêm quần áo", "item": {}, "kind": "clothes"},
     )
 
 
 @staff_required
-def mobile_edit(request: HttpRequest, item_id: int) -> HttpResponse:
-    item = client.get_item(client.mobile_base, "/api/mobile/", item_id)
+def clothes_edit(request: HttpRequest, item_id: int) -> HttpResponse:
+    item = client.get_item(client.clothes_base, "/api/clothes/", item_id)
     if not item:
-        messages.error(request, "Không tìm thấy điện thoại")
-        return redirect("mobile_list")
+        messages.error(request, "Không tìm thấy quần áo")
+        return redirect("clothes_list")
     if request.method == "POST":
-        ok = client.update_item(client.mobile_base, "/api/mobile/", item_id, _collect_product_payload(request))
-        messages.success(request, "Đã cập nhật điện thoại") if ok else messages.error(request, "Không thể cập nhật điện thoại")
-        return redirect("mobile_list")
+        ok = client.update_item(client.clothes_base, "/api/clothes/", item_id, _collect_clothes_payload(request))
+        messages.success(request, "Đã cập nhật quần áo") if ok else messages.error(request, "Không thể cập nhật quần áo")
+        return redirect("clothes_list")
     return render(
         request,
-        "staff/product_form.html",
+        "staff/clothes_form.html",
         {
-            "title": "Sửa điện thoại",
+            "title": "Sửa quần áo",
             "item": item,
-            "kind": "mobile",
-            "specs_text": json.dumps(item.get("specs", {}), ensure_ascii=False, indent=2),
+            "kind": "clothes",
         },
     )
 
 
 @staff_required
-def mobile_delete(request: HttpRequest, item_id: int) -> HttpResponse:
-    ok = client.delete_item(client.mobile_base, "/api/mobile/", item_id)
-    messages.success(request, "Đã xóa điện thoại") if ok else messages.error(request, "Không thể xóa điện thoại")
-    return redirect("mobile_list")
+def clothes_delete(request: HttpRequest, item_id: int) -> HttpResponse:
+    ok = client.delete_item(client.clothes_base, "/api/clothes/", item_id)
+    messages.success(request, "Đã xóa quần áo") if ok else messages.error(request, "Không thể xóa quần áo")
+    return redirect("clothes_list")
 
 
 @customer_required
 def customer_dashboard(request: HttpRequest) -> HttpResponse:
     laptop_rows = client.list_items(client.laptop_base, "/api/laptop/")
-    mobile_rows = client.list_items(client.mobile_base, "/api/mobile/")
-    featured = (laptop_rows + mobile_rows)[:8]
+    clothes_rows = client.list_items(client.clothes_base, "/api/clothes/")
+    featured = (laptop_rows + clothes_rows)[:8]
     return render(request, "customer/dashboard.html", {"featured": featured})
 
 
@@ -304,9 +322,9 @@ def product_list(request: HttpRequest) -> HttpResponse:
     search = request.GET.get("search", "").strip().lower()
     product_type = request.GET.get("type", "all")
     laptop_rows = client.list_items(client.laptop_base, "/api/laptop/") if product_type in ("all", "laptop") else []
-    mobile_rows = client.list_items(client.mobile_base, "/api/mobile/") if product_type in ("all", "mobile") else []
+    clothes_rows = client.list_items(client.clothes_base, "/api/clothes/") if product_type in ("all", "clothes") else []
     items = [{**row, "product_type": "laptop"} for row in laptop_rows] + [
-        {**row, "product_type": "mobile"} for row in mobile_rows
+        {**row, "product_type": "clothes"} for row in clothes_rows
     ]
     if search:
         items = [
@@ -315,6 +333,7 @@ def product_list(request: HttpRequest) -> HttpResponse:
             if search in str(item.get("name", "")).lower()
             or search in str(item.get("brand", "")).lower()
             or search in str(item.get("model", "")).lower()
+            or search in str(item.get("material", "")).lower()
         ]
     return render(request, "customer/product_list.html", {"items": items, "search": search, "product_type": product_type})
 
@@ -335,12 +354,12 @@ def _normalize_specs(raw_specs: Any) -> dict[str, Any]:
 @customer_required
 def product_detail(request: HttpRequest, product_type: str, item_id: int) -> HttpResponse:
     normalized_type = (product_type or "").strip().lower()
-    if normalized_type not in ("laptop", "mobile"):
+    if normalized_type not in ("laptop", "clothes"):
         messages.error(request, "Loại sản phẩm không hợp lệ")
         return redirect("product_list")
 
-    base = client.laptop_base if normalized_type == "laptop" else client.mobile_base
-    endpoint = "/api/laptop/" if normalized_type == "laptop" else "/api/mobile/"
+    base = client.laptop_base if normalized_type == "laptop" else client.clothes_base
+    endpoint = "/api/laptop/" if normalized_type == "laptop" else "/api/clothes/"
     item = client.get_item(base, endpoint, item_id)
 
     if not item:
@@ -348,7 +367,7 @@ def product_detail(request: HttpRequest, product_type: str, item_id: int) -> Htt
         return redirect("product_list")
 
     item["product_type"] = normalized_type
-    item["specs"] = _normalize_specs(item.get("specs"))
+    item["specs"] = _normalize_specs(item.get("specs")) if normalized_type == "laptop" else {}
 
     related_rows = client.list_items(base, endpoint, search=str(item.get("brand", "")))
     related = [row for row in related_rows if int(row.get("id", 0)) != item_id][:4]
@@ -384,3 +403,91 @@ def customer_profile(request: HttpRequest) -> HttpResponse:
         "address": "",
     }
     return render(request, "customer/profile.html", {"item": initial})
+
+
+def _current_customer_id(request: HttpRequest) -> int:
+    lookup_email = (request.user.email or "").strip().lower()
+    customer_rows = client.list_items(client.customer_base, "/api/customer/")
+    match = next((row for row in customer_rows if str(row.get("email", "")).strip().lower() == lookup_email), None)
+    if match:
+        return int(match.get("id", 0) or 0)
+    fallback = next((row for row in customer_rows if str(row.get("name", "")).strip() == request.user.username), None)
+    if fallback:
+        return int(fallback.get("id", 0) or 0)
+    return 0
+
+
+@customer_required
+def cart_add(request: HttpRequest, product_type: str, item_id: int) -> HttpResponse:
+    if request.method != "POST":
+        return redirect("product_detail", product_type=product_type, item_id=item_id)
+
+    normalized_type = (product_type or "").strip().lower()
+    if normalized_type not in ("laptop", "clothes"):
+        messages.error(request, "Loại sản phẩm không hợp lệ")
+        return redirect("product_list")
+
+    customer_id = _current_customer_id(request)
+    if customer_id <= 0:
+        messages.error(request, "Không xác định được khách hàng để tạo giỏ")
+        return redirect("customer_profile")
+
+    quantity_raw = request.POST.get("quantity", "1").strip()
+    try:
+        quantity = max(1, int(quantity_raw))
+    except ValueError:
+        quantity = 1
+
+    ok = client.create_item(
+        client.cart_base,
+        "/api/cart/add/",
+        {
+            "customer_id": customer_id,
+            "product_type": normalized_type,
+            "product_id": item_id,
+            "quantity": quantity,
+        },
+    )
+    messages.success(request, "Đã thêm vào giỏ hàng") if ok else messages.error(request, "Không thể thêm vào giỏ hàng")
+    return redirect("customer_cart")
+
+
+@customer_required
+def customer_cart(request: HttpRequest) -> HttpResponse:
+    customer_id = _current_customer_id(request)
+    if customer_id <= 0:
+        messages.error(request, "Vui lòng cập nhật hồ sơ trước khi dùng giỏ hàng")
+        return redirect("customer_profile")
+
+    carts = client.list_items(client.cart_base, "/api/cart/")
+    cart = next((row for row in carts if int(row.get("customer_id", 0)) == customer_id), None)
+    items = cart.get("items", []) if isinstance(cart, dict) else []
+    total = 0.0
+    for item in items:
+        product_type = item.get("product_type")
+        product_id = int(item.get("product_id", 0) or 0)
+        quantity = int(item.get("quantity", 1) or 1)
+        if product_type == "laptop":
+            product = client.get_item(client.laptop_base, "/api/laptop/", product_id)
+        else:
+            product = client.get_item(client.clothes_base, "/api/clothes/", product_id)
+        price = float(product.get("price", 0) or 0) if isinstance(product, dict) else 0.0
+        item["product"] = product or {}
+        item["subtotal"] = price * quantity
+        total += item["subtotal"]
+
+    return render(request, "customer/cart.html", {"cart": cart or {}, "items": items, "total": total})
+
+
+@customer_required
+def customer_cart_clear(request: HttpRequest) -> HttpResponse:
+    if request.method != "POST":
+        return redirect("customer_cart")
+    customer_id = _current_customer_id(request)
+    if customer_id <= 0:
+        messages.error(request, "Không xác định được khách hàng")
+        return redirect("customer_profile")
+
+    ok = client.create_item(client.cart_base, "/api/cart/clear/", {"customer_id": customer_id})
+    messages.success(request, "Đã xóa giỏ hàng") if ok else messages.error(request, "Không thể xóa giỏ hàng")
+    return redirect("customer_cart")
